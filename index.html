@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>星铸牌阵 PVP</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101014;
+      --panel: #1a1b22;
+      --line: #3a3d4c;
+      --ink: #f4f1e8;
+      --muted: #b7b4aa;
+      --gold: #f0bd58;
+      --red: #d8534f;
+      --green: #4fb988;
+      --blue: #5d94d8;
+      --violet: #9b70d6;
+      --shadow: 0 18px 48px rgba(0, 0, 0, .34);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 16% 10%, rgba(240, 189, 88, .16), transparent 28rem),
+        radial-gradient(circle at 88% 16%, rgba(93, 148, 216, .14), transparent 30rem),
+        linear-gradient(135deg, #101014 0%, #15191d 48%, #1f1719 100%);
+      color: var(--ink);
+      font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1180px, calc(100vw - 28px));
+      margin: 0 auto;
+      padding: 18px 0 24px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .topbar,
+    .panel,
+    .hud,
+    .hand,
+    .log,
+    .card,
+    .role-card {
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(26, 27, 34, .88);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      border-radius: 8px;
+    }
+
+    .topbar {
+      min-height: 74px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(1.45rem, 2.6vw, 2.35rem);
+      line-height: 1.05;
+      font-weight: 880;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .primary,
+    .secondary,
+    .icon-button {
+      min-height: 42px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 8px;
+      color: var(--ink);
+      background: #252832;
+      transition: transform .16s ease, border-color .16s ease, opacity .16s ease;
+    }
+
+    .primary {
+      padding: 0 16px;
+      font-weight: 780;
+      background: linear-gradient(135deg, #dfae54, #c74f4b);
+    }
+
+    .secondary {
+      padding: 0 14px;
+      font-weight: 720;
+    }
+
+    .icon-button {
+      width: 44px;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+    }
+
+    button:hover:not(:disabled),
+    .card.playable:hover,
+    .role-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 255, 255, .36);
+    }
+
+    button:disabled,
+    .card.disabled {
+      opacity: .48;
+      cursor: not-allowed;
+    }
+
+    .panel {
+      padding: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 14px;
+    }
+
+    .room-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    input {
+      min-height: 42px;
+      min-width: 160px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, .22);
+      color: var(--ink);
+      padding: 0 12px;
+      text-transform: uppercase;
+    }
+
+    .room-code {
+      font-size: clamp(1.7rem, 4vw, 3.3rem);
+      font-weight: 900;
+      letter-spacing: .06em;
+      color: var(--gold);
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .slot {
+      min-height: 104px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background: rgba(255, 255, 255, .06);
+      padding: 12px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 66px;
+      height: 66px;
+      border-radius: 8px;
+      overflow: hidden;
+      flex: 0 0 auto;
+      background: linear-gradient(145deg, #343844, #191b22);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .avatar img,
+    .portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .role-card {
+      min-height: 210px;
+      padding: 10px;
+      color: var(--ink);
+      text-align: left;
+      display: grid;
+      gap: 8px;
+      grid-template-rows: auto auto 1fr auto;
+    }
+
+    .role-card.selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(240, 189, 88, .28), var(--shadow);
+    }
+
+    .role-head {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .role-head .avatar {
+      width: 54px;
+      height: 54px;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .11);
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 760;
+    }
+
+    .arena {
+      display: none;
+      grid-template-columns: minmax(230px, 280px) 1fr minmax(230px, 280px);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .arena.active {
+      display: grid;
+    }
+
+    .hud {
+      min-height: 520px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .hud.active-player {
+      border-color: rgba(240, 189, 88, .58);
+    }
+
+    .portrait {
+      aspect-ratio: 1;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .16);
+      overflow: hidden;
+      background: #161820;
+      display: grid;
+      place-items: center;
+    }
+
+    .name-row,
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .name {
+      font-size: 1.18rem;
+      font-weight: 840;
+    }
+
+    .bars {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .bar {
+      height: 16px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, .09);
+      border: 1px solid rgba(255, 255, 255, .1);
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: inherit;
+      transition: width .24s ease;
+    }
+
+    .hp-fill {
+      background: linear-gradient(90deg, #d84f51, #f09d58);
+    }
+
+    .block-fill {
+      background: linear-gradient(90deg, #5d94d8, #75c7cf);
+    }
+
+    .board {
+      min-height: 520px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .12);
+      background:
+        linear-gradient(rgba(13, 14, 18, .42), rgba(13, 14, 18, .54)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Crect width='420' height='420' fill='%2322242d'/%3E%3Cg fill='none' stroke='%23d6c091' stroke-opacity='.18' stroke-width='2'%3E%3Ccircle cx='210' cy='210' r='72'/%3E%3Ccircle cx='210' cy='210' r='142'/%3E%3Cpath d='M210 44v332M44 210h332M92 92l236 236M328 92 92 328'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+      padding: 14px;
+      display: grid;
+      grid-template-rows: 1fr auto 1fr;
+      gap: 12px;
+      box-shadow: inset 0 0 52px rgba(0, 0, 0, .25);
+    }
+
+    .status-card {
+      justify-self: center;
+      min-width: min(100%, 320px);
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background: rgba(0, 0, 0, .24);
+      text-align: center;
+    }
+
+    .energy {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      min-height: 28px;
+      margin-top: 8px;
+    }
+
+    .orb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, .35);
+      background: radial-gradient(circle at 35% 30%, #fff2b6, var(--gold) 42%, #9b5c21 100%);
+      box-shadow: 0 0 14px rgba(240, 189, 88, .42);
+    }
+
+    .orb.empty {
+      background: rgba(255, 255, 255, .08);
+      box-shadow: none;
+    }
+
+    .hand {
+      display: none;
+      min-height: 222px;
+      padding: 12px;
+      grid-template-columns: repeat(5, minmax(136px, 1fr));
+      gap: 10px;
+    }
+
+    .hand.active {
+      display: grid;
+    }
+
+    .card {
+      min-height: 196px;
+      padding: 9px;
+      color: var(--ink);
+      text-align: left;
+      display: grid;
+      grid-template-rows: auto 70px auto 1fr;
+      gap: 7px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card.attack { --accent: var(--red); }
+    .card.defense { --accent: var(--blue); }
+    .card.heal { --accent: var(--green); }
+    .card.power { --accent: var(--violet); }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 24%, transparent), transparent 45%);
+      pointer-events: none;
+    }
+
+    .card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cost {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 35% 30%, #fff3b8, var(--gold) 45%, #8a561f 100%);
+      color: #2a1a09;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .card-title {
+      font-size: .96rem;
+      font-weight: 850;
+      overflow-wrap: anywhere;
+    }
+
+    .art {
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, .14);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, .35), transparent 26px),
+        linear-gradient(135deg, color-mix(in srgb, var(--accent) 78%, #ffffff 0%), #101117);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .glyph {
+      width: 46px;
+      height: 46px;
+      fill: none;
+      stroke: rgba(255, 255, 255, .86);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .card-meta {
+      color: var(--gold);
+      font-size: .78rem;
+      font-weight: 820;
+      text-transform: uppercase;
+    }
+
+    .card-text {
+      color: #ded9cd;
+      font-size: .88rem;
+      line-height: 1.35;
+    }
+
+    .log {
+      display: none;
+      max-height: 172px;
+      overflow: auto;
+      padding: 12px;
+      color: var(--muted);
+      font-size: .88rem;
+      line-height: 1.5;
+    }
+
+    .log.active {
+      display: block;
+    }
+
+    .log p + p {
+      margin-top: 6px;
+    }
+
+    @media (max-width: 980px) {
+      .lobby-grid,
+      .arena,
+      .slot-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .role-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .hud {
+        min-height: 190px;
+        display: grid;
+        grid-template-columns: 132px 1fr;
+        align-items: center;
+      }
+
+      .portrait {
+        width: 132px;
+      }
+
+      .board {
+        min-height: 360px;
+      }
+
+      .hand {
+        grid-template-columns: repeat(2, minmax(132px, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .app {
+        width: min(100vw - 16px, 1180px);
+        padding-top: 8px;
+      }
+
+      .topbar,
+      .role-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions,
+      .room-controls {
+        justify-content: stretch;
+      }
+
+      .primary,
+      .secondary,
+      input {
+        flex: 1;
+      }
+
+      .hud {
+        grid-template-columns: 96px 1fr;
+      }
+
+      .portrait {
+        width: 96px;
+      }
+
+      .hand {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>星铸牌阵 PVP</h1>
+        <div class="subtitle" id="subtitle">创建房间或加入房间，双方选好角色后自动开战。</div>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="copyLinkBtn" type="button">复制邀请链接</button>
+        <button class="icon-button" id="resetBtn" type="button" title="退出房间" aria-label="退出房间">↻</button>
+      </div>
+    </header>
+
+    <section class="lobby-grid" id="lobby">
+      <section class="panel">
+        <h2>联机房间</h2>
+        <div class="room-controls">
+          <button class="primary" id="createRoomBtn" type="button">创建房间</button>
+          <input id="roomInput" maxlength="6" placeholder="输入房间码">
+          <button class="secondary" id="joinRoomBtn" type="button">加入房间</button>
+        </div>
+        <div>
+          <div class="muted">当前房间</div>
+          <div class="room-code" id="roomCodeText">未连接</div>
+        </div>
+        <p class="muted" id="roomHint">多端 PVP 需要通过本地服务器打开页面，不能直接用 file:// 联机。</p>
+      </section>
+      <section class="panel">
+        <h2>玩家席位</h2>
+        <div class="slot-grid" id="slotGrid"></div>
+      </section>
+    </section>
+
+    <section class="panel" id="rolePanel">
+      <h2>选择你的角色</h2>
+      <div class="role-grid" id="roleGrid"></div>
+    </section>
+
+    <section class="arena" id="arena">
+      <aside class="hud" id="selfHud">
+        <div class="portrait" id="selfPortrait"><span>?</span></div>
+        <div>
+          <div class="name-row">
+            <h2 class="name" id="selfName">你</h2>
+            <span class="pill" id="selfDeck">牌库 0</span>
+          </div>
+          <div class="stat-row"><span id="selfRoleText">特殊机制</span><strong id="selfLocation">待命</strong></div>
+          <div class="bars">
+            <div>
+              <div class="stat-row"><span>生命</span><strong id="selfHpText">0 / 0</strong></div>
+              <div class="bar"><div class="bar-fill hp-fill" id="selfHpBar"></div></div>
+            </div>
+            <div>
+              <div class="stat-row"><span>护盾</span><strong id="selfBlockText">0</strong></div>
+              <div class="bar"><div class="bar-fill block-fill" id="selfBlockBar"></div></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section class="board">
+        <div class="status-card">
+          <div id="turnText">等待双方进入。</div>
+        </div>
+        <div class="status-card">
+          <div id="energyText">能量 0 / 0</div>
+          <div class="energy" id="energyPips"></div>
+        </div>
+        <div class="status-card">
+          <div id="effectText">战场平静。</div>
+        </div>
+      </section>
+
+      <aside class="hud" id="opponentHud">
+        <div class="portrait" id="opponentPortrait"><span>?</span></div>
+        <div>
+          <div class="name-row">
+            <h2 class="name" id="opponentName">对手</h2>
+            <span class="pill" id="opponentDeck">牌库 0</span>
+          </div>
+          <div class="stat-row"><span id="opponentRoleText">特殊机制</span><strong id="opponentLocation">待命</strong></div>
+          <div class="bars">
+            <div>
+              <div class="stat-row"><span>生命</span><strong id="opponentHpText">0 / 0</strong></div>
+              <div class="bar"><div class="bar-fill hp-fill" id="opponentHpBar"></div></div>
+            </div>
+            <div>
+              <div class="stat-row"><span>护盾</span><strong id="opponentBlockText">0</strong></div>
+              <div class="bar"><div class="bar-fill block-fill" id="opponentBlockBar"></div></div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="hand" id="hand"></section>
+    <section class="log" id="log" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const roles = [
+      { id: "yyj", name: "yyj", hp: 100, energy: 5, location: "大连海事", mechanism: "海洋打捞", special: "洗牌时恢复 3 生命。", avatar: "assets/avatars/yyj.png", deck: ["劈砍", "格挡", "调息", "打捞钩", "潮汐护甲"] },
+      { id: "xcc", name: "xcc", hp: 100, energy: 5, location: "自动化研究所", mechanism: "脑机接口", special: "每回合第一次能力牌额外抽 1 张。", avatar: "assets/avatars/xcc.png", deck: ["脑机接口", "神经脉冲", "接口防火墙"] },
+      { id: "tc", name: "tc", hp: 100, energy: 5, location: "日本", mechanism: "卖国", special: "每回合第一张公共牌费用 -1。", avatar: "assets/avatars/tc.png", deck: ["樱花斩", "离岸筹码", "票据护盾"] },
+      { id: "ygl", name: "ygl", hp: 100, energy: 5, location: "中医药", mechanism: "瞄准恶魔", special: "攻击无护盾目标额外造成 3 伤害。", avatar: "assets/avatars/ygl.png", deck: ["银针破邪", "药炉回春", "辨证护体"] },
+      { id: "dq", name: "DQ", hp: 100, energy: 5, location: "填海大陆", mechanism: "叹气", special: "回合结束能量为 0 时获得 7 护盾。", avatar: "assets/avatars/dq.png", deck: ["长叹", "填海推进", "大陆压顶"] }
+    ];
+
+    const client = {
+      room: localStorage.getItem("pvpRoom") || "",
+      playerId: localStorage.getItem("pvpPlayerId") || "",
+      seat: Number(localStorage.getItem("pvpSeat") || "-1"),
+      events: null,
+      state: null
+    };
+
+    const el = {
+      subtitle: document.querySelector("#subtitle"),
+      createRoomBtn: document.querySelector("#createRoomBtn"),
+      joinRoomBtn: document.querySelector("#joinRoomBtn"),
+      roomInput: document.querySelector("#roomInput"),
+      roomCodeText: document.querySelector("#roomCodeText"),
+      roomHint: document.querySelector("#roomHint"),
+      copyLinkBtn: document.querySelector("#copyLinkBtn"),
+      resetBtn: document.querySelector("#resetBtn"),
+      slotGrid: document.querySelector("#slotGrid"),
+      roleGrid: document.querySelector("#roleGrid"),
+      arena: document.querySelector("#arena"),
+      hand: document.querySelector("#hand"),
+      log: document.querySelector("#log"),
+      selfHud: document.querySelector("#selfHud"),
+      opponentHud: document.querySelector("#opponentHud"),
+      selfPortrait: document.querySelector("#selfPortrait"),
+      opponentPortrait: document.querySelector("#opponentPortrait"),
+      selfName: document.querySelector("#selfName"),
+      opponentName: document.querySelector("#opponentName"),
+      selfDeck: document.querySelector("#selfDeck"),
+      opponentDeck: document.querySelector("#opponentDeck"),
+      selfRoleText: document.querySelector("#selfRoleText"),
+      opponentRoleText: document.querySelector("#opponentRoleText"),
+      selfLocation: document.querySelector("#selfLocation"),
+      opponentLocation: document.querySelector("#opponentLocation"),
+      selfHpText: document.querySelector("#selfHpText"),
+      opponentHpText: document.querySelector("#opponentHpText"),
+      selfHpBar: document.querySelector("#selfHpBar"),
+      opponentHpBar: document.querySelector("#opponentHpBar"),
+      selfBlockText: document.querySelector("#selfBlockText"),
+      opponentBlockText: document.querySelector("#opponentBlockText"),
+      selfBlockBar: document.querySelector("#selfBlockBar"),
+      opponentBlockBar: document.querySelector("#opponentBlockBar"),
+      turnText: document.querySelector("#turnText"),
+      energyText: document.querySelector("#energyText"),
+      energyPips: document.querySelector("#energyPips"),
+      effectText: document.querySelector("#effectText")
+    };
+
+    function api(path, body) {
+      return fetch(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body || {})
+      }).then(async response => {
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "请求失败");
+        return data;
+      });
+    }
+
+    function saveIdentity(room, playerId, seat) {
+      client.room = room;
+      client.playerId = playerId;
+      client.seat = seat;
+      localStorage.setItem("pvpRoom", room);
+      localStorage.setItem("pvpPlayerId", playerId);
+      localStorage.setItem("pvpSeat", String(seat));
+      connectEvents();
+      refreshState();
+    }
+
+    function clearIdentity() {
+      localStorage.removeItem("pvpRoom");
+      localStorage.removeItem("pvpPlayerId");
+      localStorage.removeItem("pvpSeat");
+      if (client.events) client.events.close();
+      client.room = "";
+      client.playerId = "";
+      client.seat = -1;
+      client.state = null;
+      render();
+    }
+
+    function connectEvents() {
+      if (!client.room || !client.playerId) return;
+      if (client.events) client.events.close();
+      client.events = new EventSource(`/api/events?room=${client.room}&playerId=${client.playerId}`);
+      client.events.onmessage = event => {
+        client.state = JSON.parse(event.data);
+        render();
+      };
+      client.events.onerror = () => {
+        el.roomHint.textContent = "连接暂时断开，正在等待服务器恢复。";
+      };
+    }
+
+    async function refreshState() {
+      if (!client.room || !client.playerId) {
+        render();
+        return;
+      }
+      try {
+        const response = await fetch(`/api/state?room=${client.room}&playerId=${client.playerId}`);
+        if (!response.ok) throw new Error("state failed");
+        client.state = await response.json();
+      } catch {
+        client.state = null;
+      }
+      render();
+    }
+
+    function roleById(id) {
+      return roles.find(role => role.id === id);
+    }
+
+    function renderAvatar(target, role) {
+      target.innerHTML = role?.avatar ? `<img src="${role.avatar}" alt="">` : `<span>?</span>`;
+    }
+
+    function renderSlots() {
+      const players = client.state?.players || [{ seat: 0 }, { seat: 1 }];
+      el.slotGrid.innerHTML = "";
+      players.forEach(player => {
+        const role = roleById(player.roleId);
+        const slot = document.createElement("article");
+        slot.className = "slot";
+        slot.innerHTML = `
+          <div class="avatar">${role?.avatar ? `<img src="${role.avatar}" alt="">` : "?"}</div>
+          <div>
+            <div class="muted">玩家 ${player.seat + 1}${player.you ? " / 你" : ""}</div>
+            <div class="slot-name">${role ? role.name : player.connected ? "待选角色" : "等待加入"}</div>
+            <div class="muted">${player.connected ? "已连接" : "空位"}</div>
+          </div>
+        `;
+        el.slotGrid.append(slot);
+      });
+    }
+
+    function renderRoleCards() {
+      el.roleGrid.innerHTML = "";
+      const myRole = client.state?.players?.find(player => player.you)?.roleId;
+      roles.forEach(role => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `role-card${myRole === role.id ? " selected" : ""}`;
+        button.disabled = !client.room || client.state?.status === "active";
+        button.innerHTML = `
+          <div class="role-head">
+            <div class="avatar"><img src="${role.avatar}" alt=""></div>
+            <div>
+              <h2>${role.name}</h2>
+              <div class="muted">${role.location}</div>
+            </div>
+          </div>
+          <div class="pill-row">
+            <span class="pill">生命 ${role.hp}</span>
+            <span class="pill">能量 ${role.energy}</span>
+          </div>
+          <p class="muted">${role.special}</p>
+          <div class="pill-row">${role.deck.map(name => `<span class="pill">${name}</span>`).join("")}</div>
+        `;
+        button.addEventListener("click", () => selectRole(role.id));
+        el.roleGrid.append(button);
+      });
+    }
+
+    function renderCombatant(prefix, combatant) {
+      const role = roleById(combatant?.roleId);
+      renderAvatar(prefix === "self" ? el.selfPortrait : el.opponentPortrait, role);
+      const nameEl = prefix === "self" ? el.selfName : el.opponentName;
+      const deckEl = prefix === "self" ? el.selfDeck : el.opponentDeck;
+      const roleTextEl = prefix === "self" ? el.selfRoleText : el.opponentRoleText;
+      const locationEl = prefix === "self" ? el.selfLocation : el.opponentLocation;
+      const hpTextEl = prefix === "self" ? el.selfHpText : el.opponentHpText;
+      const hpBarEl = prefix === "self" ? el.selfHpBar : el.opponentHpBar;
+      const blockTextEl = prefix === "self" ? el.selfBlockText : el.opponentBlockText;
+      const blockBarEl = prefix === "self" ? el.selfBlockBar : el.opponentBlockBar;
+      nameEl.textContent = `${role?.name || "未入场"}${prefix === "self" ? " / 你" : ""}`;
+      deckEl.textContent = `牌库 ${combatant?.deckCount || 0}`;
+      roleTextEl.textContent = role?.mechanism || "特殊机制";
+      locationEl.textContent = role?.location || "待命";
+      const hp = combatant?.hp || 0;
+      const maxHp = combatant?.maxHp || 1;
+      hpTextEl.textContent = `${hp} / ${maxHp}`;
+      hpBarEl.style.width = `${Math.max(0, hp / maxHp * 100)}%`;
+      blockTextEl.textContent = combatant?.block || 0;
+      blockBarEl.style.width = `${Math.min(100, (combatant?.block || 0) * 4)}%`;
+    }
+
+    function iconSvg(name) {
+      const paths = {
+        slash: "<path d='M39 7 12 55m48-20L33 83'/>",
+        shield: "<path d='M50 8 76 21v25c0 18-10 30-26 38-16-8-26-20-26-38V21z'/>",
+        bolt: "<path d='M56 6 24 50h22l-8 44 34-50H50z'/>",
+        leaf: "<path d='M76 18C38 18 20 40 24 72c32 5 54-13 54-54z'/><path d='M28 70c14-16 27-26 48-52'/>",
+        eye: "<path d='M10 50s15-25 40-25 40 25 40 25-15 25-40 25-40-25-40-25z'/><circle cx='50' cy='50' r='10'/>",
+        hammer: "<path d='M22 76 62 36m-8-18 28 28M45 19l36 36'/>",
+        wall: "<path d='M16 22h68v56H16zM16 42h68M16 60h68M38 22v20m24 0v18M38 60v18'/>",
+        star: "<path d='M50 8 61 37l31 2-24 20 8 31-26-17-26 17 8-31L8 39l31-2z'/>",
+        wind: "<path d='M18 34h44c10 0 10-16 0-16M18 52h58c12 0 12 20 0 20M18 70h28'/>",
+        hook: "<path d='M50 10v54c0 16 24 16 24-2M36 24h28'/>",
+        wave: "<path d='M12 60c13-18 25 18 38 0s25 18 38 0M12 76c13-18 25 18 38 0s25 18 38 0'/>",
+        coin: "<circle cx='50' cy='50' r='30'/><path d='M50 28v44M36 40c6-8 22-8 28 0M36 60c6 8 22 8 28 0'/>",
+        needle: "<path d='M70 12 32 72M24 84l8-12M58 24l18 18'/>"
+      };
+      return `<svg class="glyph" viewBox="0 0 100 100" aria-hidden="true">${paths[name] || paths.star}</svg>`;
+    }
+
+    function renderHand() {
+      el.hand.innerHTML = "";
+      const state = client.state;
+      if (!state || state.status !== "active") return;
+      const isMyTurn = state.yourTurn && !state.gameOver;
+      state.hand.forEach(card => {
+        const disabled = !isMyTurn || card.cost > state.self.energy;
+        const cardEl = document.createElement("button");
+        cardEl.type = "button";
+        cardEl.className = `card ${card.type} ${disabled ? "disabled" : "playable"}`;
+        cardEl.disabled = disabled;
+        cardEl.innerHTML = `
+          <div class="card-top">
+            <div class="card-title">${card.name}</div>
+            <div class="cost">${card.cost}</div>
+          </div>
+          <div class="art">${iconSvg(card.icon)}</div>
+          <div class="card-meta">${card.tag}${card.rarity ? ` / ${card.rarity}` : ""}</div>
+          <p class="card-text">${card.text}</p>
+        `;
+        cardEl.addEventListener("click", () => playCard(card.uid));
+        el.hand.append(cardEl);
+      });
+    }
+
+    function renderEnergy(combatant) {
+      el.energyPips.innerHTML = "";
+      const max = combatant?.maxEnergy || 0;
+      const energy = combatant?.energy || 0;
+      el.energyText.textContent = `能量 ${energy} / ${max}`;
+      for (let index = 0; index < max; index += 1) {
+        const pip = document.createElement("span");
+        pip.className = `orb${index >= energy ? " empty" : ""}`;
+        el.energyPips.append(pip);
+      }
+    }
+
+    function render() {
+      el.roomCodeText.textContent = client.room || "未连接";
+      el.roomInput.value = client.room || el.roomInput.value;
+      el.copyLinkBtn.disabled = !client.room;
+      renderSlots();
+      renderRoleCards();
+
+      const state = client.state;
+      const active = state?.status === "active";
+      el.arena.classList.toggle("active", active);
+      el.hand.classList.toggle("active", active);
+      el.log.classList.toggle("active", Boolean(state?.log?.length));
+      el.selfHud.classList.toggle("active-player", active && state?.yourTurn);
+      el.opponentHud.classList.toggle("active-player", active && !state?.yourTurn);
+
+      if (!client.room) {
+        el.subtitle.textContent = "创建房间或加入房间，双方选好角色后自动开战。";
+        el.roomHint.textContent = "多端 PVP 需要通过本地服务器打开页面，不能直接用 file:// 联机。";
+      } else if (!active) {
+        el.subtitle.textContent = `房间 ${client.room}：等待两名玩家完成选角。`;
+        el.roomHint.textContent = "把邀请链接发给另一台设备；同一局域网访问主机 IP 即可加入。";
+      } else if (state.gameOver) {
+        el.subtitle.textContent = state.winner === client.seat ? "你赢了。" : "你输了。";
+      } else {
+        el.subtitle.textContent = state.yourTurn ? "轮到你出牌。" : "等待对手行动。";
+      }
+
+      if (active) {
+        renderCombatant("self", state.self);
+        renderCombatant("opponent", state.opponent);
+        renderEnergy(state.self);
+        el.turnText.textContent = state.gameOver
+          ? `${state.winnerName} 获胜`
+          : state.yourTurn ? "你的回合" : `对手 ${state.activeName} 的回合`;
+        el.effectText.textContent = state.lastEffect || "战场平静。";
+        renderHand();
+      }
+
+      el.log.innerHTML = (state?.log || []).map(line => `<p>${line}</p>`).join("");
+    }
+
+    async function createRoom() {
+      try {
+        const result = await api("/api/create");
+        saveIdentity(result.room, result.playerId, result.seat);
+      } catch (error) {
+        el.roomHint.textContent = error.message;
+      }
+    }
+
+    async function joinRoom() {
+      const room = el.roomInput.value.trim().toUpperCase();
+      if (!room) return;
+      try {
+        const result = await api("/api/join", { room });
+        saveIdentity(result.room, result.playerId, result.seat);
+      } catch (error) {
+        el.roomHint.textContent = error.message;
+      }
+    }
+
+    async function selectRole(roleId) {
+      if (!client.room || !client.playerId) {
+        el.roomHint.textContent = "先创建或加入房间，再选择角色。";
+        return;
+      }
+      try {
+        client.state = await api("/api/select", { room: client.room, playerId: client.playerId, roleId });
+        render();
+      } catch (error) {
+        el.roomHint.textContent = error.message;
+      }
+    }
+
+    async function playCard(uid) {
+      try {
+        client.state = await api("/api/action", { room: client.room, playerId: client.playerId, type: "play", uid });
+        render();
+      } catch (error) {
+        el.roomHint.textContent = error.message;
+      }
+    }
+
+    async function endTurn() {
+      try {
+        client.state = await api("/api/action", { room: client.room, playerId: client.playerId, type: "end" });
+        render();
+      } catch (error) {
+        el.roomHint.textContent = error.message;
+      }
+    }
+
+    async function copyInvite() {
+      if (!client.room) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", client.room);
+      await navigator.clipboard.writeText(url.toString());
+      el.roomHint.textContent = "邀请链接已复制。";
+    }
+
+    el.createRoomBtn.addEventListener("click", createRoom);
+    el.joinRoomBtn.addEventListener("click", joinRoom);
+    el.copyLinkBtn.addEventListener("click", copyInvite);
+    el.resetBtn.addEventListener("click", clearIdentity);
+    document.querySelector("#copyLinkBtn").insertAdjacentHTML("beforebegin", '<button class="primary" id="endTurnBtn" type="button">结束回合</button>');
+    document.querySelector("#endTurnBtn").addEventListener("click", endTurn);
+
+    const roomFromUrl = new URLSearchParams(location.search).get("room");
+    if (roomFromUrl && !client.room) el.roomInput.value = roomFromUrl.toUpperCase();
+    if (client.room && client.playerId) connectEvents();
+    refreshState();
+  </script>
+</body>
+</html>
